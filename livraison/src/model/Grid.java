@@ -22,9 +22,8 @@ public class Grid {
                 cells[l][c] = new Cell();
     }
 
-    public int getHeight()  { return nbLignes;   }  // conservé pour compat (nb lignes)
-    public int getWidth() { return nbColonnes; }  // conservé pour compat (nb colonnes)
-
+    public int getHeight()  { return nbLignes;   }  
+    public int getWidth() { return nbColonnes; }  
     public boolean isInside(Position p) {
         return p.getX() >= 0 && p.getX() < nbLignes
             && p.getY() >= 0 && p.getY() < nbColonnes;
