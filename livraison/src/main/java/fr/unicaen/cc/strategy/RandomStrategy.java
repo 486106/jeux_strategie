@@ -13,11 +13,28 @@ import fr.unicaen.cc.model.weapons.VerticalShot;
 import fr.unicaen.cc.model.weapons.Weapon;
 import fr.unicaen.cc.proxy.GameModelProxy;
 
+/**
+ * Stratégie aléatoire : choisit uniformément une action parmi celles
+ * disponibles (déplacement, dépôt, tirs, bouclier, attente).
+ * Sert de référence pour comparer les stratégies plus évoluées.
+ */
 public class RandomStrategy implements RobotStrategy {
+
+    /** Générateur pseudo-aléatoire. */
     private final Random rng;
 
+    /**
+     * Construit une stratégie aléatoire.
+     * @param seed la graine du générateur
+     */
     public RandomStrategy(long seed) { this.rng = new Random(seed); }
 
+    /**
+     * Choisit une action au hasard parmi celles possibles.
+     * @param currentCombatant le combattant dont c'est le tour
+     * @param proxy le proxy du modèle pour ce combattant
+     * @return une action tirée uniformément
+     */
     @Override
     public Action decideAction(Combatant currentCombatant, GameModelProxy proxy) {
         List<Position> neighbors = proxy.getFreeNeighbors(currentCombatant.getPosition());
@@ -54,6 +71,12 @@ public class RandomStrategy implements RobotStrategy {
         return options.get(rng.nextInt(options.size()));
     }
 
+    /**
+     * Indique si un combattant possède au moins une arme du type demandé.
+     * @param c le combattant
+     * @param type la classe d'arme recherchée
+     * @return true si l'arme est disponible
+     */
     private boolean hasWeapon(Combatant c, Class<? extends Weapon> type) {
         for (Weapon w : c.getWeapons()) if (type.isInstance(w)) return true;
         return false;

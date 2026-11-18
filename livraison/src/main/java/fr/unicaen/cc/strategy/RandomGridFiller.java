@@ -9,16 +9,33 @@ import java.util.Random;
 
 /**
  * Remplit la grille aléatoirement : murs, pastilles, positions des combattants.
+ * Utilise un générateur pseudo-aléatoire initialisé par une graine, ce qui
+ * permet de reproduire une partie à l'identique.
  */
 public class RandomGridFiller implements GridFiller {
+
+    /** Générateur pseudo-aléatoire. */
     private final Random rng;
+
+    /** Factory utilisée pour créer les combattants. */
     private final CombatantFactory factory;
 
+    /**
+     * Construit un remplisseur aléatoire.
+     * @param seed la graine du générateur aléatoire
+     * @param factory la factory de combattants
+     */
     public RandomGridFiller(long seed, CombatantFactory factory) {
         this.rng = new Random(seed);
         this.factory = factory;
     }
 
+    /**
+     * Remplit la grille avec des murs, des pastilles, puis place les combattants.
+     * @param grid la grille à remplir
+     * @param nbCombatants le nombre de combattants à créer
+     * @return la liste des combattants créés
+     */
     @Override
     public List<Combatant> fill(Grid grid, int nbCombatants) {
         // Murs
@@ -51,10 +68,15 @@ public class RandomGridFiller implements GridFiller {
         return combatants;
     }
 
-   private Position randomPosition(Grid grid) {
-    // getHeight() = nb lignes, getWidth() = nb colonnes (voir Grid)
-    int ligne   = rng.nextInt(grid.getHeight());
-    int colonne = rng.nextInt(grid.getWidth());
-    return new Position(ligne, colonne);
-}
+    /**
+     * Tire une position aléatoire dans la grille.
+     * @param grid la grille
+     * @return une position tirée uniformément
+     */
+    private Position randomPosition(Grid grid) {
+        // getHeight() = nb lignes, getWidth() = nb colonnes (voir Grid)
+        int ligne   = rng.nextInt(grid.getHeight());
+        int colonne = rng.nextInt(grid.getWidth());
+        return new Position(ligne, colonne);
+    }
 }
