@@ -26,9 +26,6 @@ public final class GameParameters {
     /** Coût en énergie de l'activation du bouclier. */
     public static final int SHIELD_COST = 5;
 
-    /** Énergie récupérée en attendant. */
-    public static final int WAIT_GAIN = 1;
-
     /** Dégâts infligés par un tir. */
     public static final int SHOT_DAMAGE = 15;
 

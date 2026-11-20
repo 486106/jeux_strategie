@@ -196,9 +196,9 @@ public class GameController {
                 logger.log("     -> bouclier activé");
                 model.activateShield(c);
             }
-            case WAIT -> {
-                logger.log("     -> attend (récupère de l'énergie)");
-                model.waitAction(c);
+           case WAIT -> {
+            logger.log("     -> attend (économise son énergie)");
+            model.waitAction(c);
             }
         }
     }

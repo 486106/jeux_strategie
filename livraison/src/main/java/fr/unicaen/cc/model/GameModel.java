@@ -135,14 +135,14 @@ public class GameModel {
         c.loseEnergy(GameParameters.SHIELD_COST);
     }
 
-    /**
-     * Action d'attente : le combattant récupère un peu d'énergie.
+   /**
+     * Action d'attente : ne fait rien (permet d'économiser son énergie,
+     * (aucune dépense, aucun gain).
      * @param c le combattant
      */
     public void waitAction(Combatant c) {
-        c.gainEnergy(GameParameters.WAIT_GAIN);
+        // Ne rien faire : aucune dépense, aucun gain d'énergie.
     }
-
     /**
      * Fin de tour : décrémente le compte à rebours des bombes et déclenche
      * les explosions arrivées à échéance.

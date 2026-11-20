@@ -25,7 +25,7 @@ public class Action {
         DEPOSIT_BOMB,
         /** Activation du bouclier. */
         SHIELD,
-        /** Attente (récupération d'énergie). */
+        /** Attente (aucune dépense d'énergie). */       
         WAIT
     }
 
