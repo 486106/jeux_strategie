@@ -3,7 +3,8 @@ package fr.unicaen.cc.view;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
-
+import java.awt.Font;
+import java.awt.FontMetrics;
 import javax.swing.JPanel;
 
 import fr.unicaen.cc.model.Cell;
@@ -116,16 +117,30 @@ public class GridView extends JPanel {
     }
 
     private void paintCombatant(Graphics g, Combatant c, Position p,
-                                int cs, boolean isOwner) {
-        int gx = p.getY() * cs;
-        int gy = p.getX() * cs;
-        g.setColor(isOwner ? Color.BLUE : Color.GREEN);
-        g.fillOval(gx + 5, gy + 5, cs - 10, cs - 10);
-        if (c.isShieldActive()) {
-            g.setColor(Color.CYAN);
-            g.drawOval(gx + 2, gy + 2, cs - 4, cs - 4);
-        }
-        g.setColor(Color.BLACK);
-        g.drawString(c.getName(), gx + 2, gy + 12);
+                            int cs, boolean isOwner) {
+    int gx = p.getY() * cs;
+    int gy = p.getX() * cs;
+    g.setColor(isOwner ? Color.BLUE : Color.GREEN);
+    g.fillOval(gx + 5, gy + 5, cs - 10, cs - 10);
+    if (c.isShieldActive()) {
+        g.setColor(Color.CYAN);
+        g.drawOval(gx + 2, gy + 2, cs - 4, cs - 4);
     }
+
+    Font oldFont = g.getFont();         
+    g.setFont(oldFont.deriveFont(9f));  
+    String name = c.getName();
+    FontMetrics fm = g.getFontMetrics();
+    int maxWidth = cs - 4;               
+    if (fm.stringWidth(name) > maxWidth) {
+        while (name.length() > 1 && fm.stringWidth(name + "…") > maxWidth) {
+            name = name.substring(0, name.length() - 1);
+        }
+        name = name + "…";
+    }
+
+    g.setColor(Color.BLACK);
+    g.drawString(name, gx + 2, gy + 12);
+    g.setFont(oldFont);                  // restauration
+}
 }
