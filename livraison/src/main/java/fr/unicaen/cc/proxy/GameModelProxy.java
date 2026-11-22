@@ -9,9 +9,8 @@ import fr.unicaen.cc.model.weapons.PlacedWeapon;
 import fr.unicaen.cc.model.weapons.Weapon;
 
 /**
- * Proxy du GameModel pour UN joueur.
- * Le joueur ne voit que ce qu'il a le droit de voir.
- * Les stratégies passent par ses méthodes, jamais par la grille brute.
+ * Proxy du GameModel pour un joueur.
+ * Filtre les informations non visibles par ce joueur.
  */
 public class GameModelProxy {
 
@@ -73,10 +72,17 @@ public class GameModelProxy {
         if (c != owner) return false;
         return realModel.move(c, target);
     }
-
-    public void useWeapon(Combatant c, Weapon w, Position target) {
-        if (c != owner) return;
-        realModel.useWeapon(c, w, target);
+    
+    /**
+     * Utilise une arme de l'owner. Refusée si l'arme n'appartient pas à l'owner.
+     * @param c      le combattant (doit être l'owner)
+     * @param w      l'arme à utiliser
+     * @param target la cible
+     * @return la liste des combattants touchés (vide si refusé)
+     */
+    public List<Combatant> useWeapon(Combatant c, Weapon w, Position target) {
+        if (c != owner) return null;  
+        return realModel.useWeapon(c, w, target);
     }
 
     public void activateShield(Combatant c) {

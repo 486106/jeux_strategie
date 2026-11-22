@@ -12,11 +12,9 @@ import fr.unicaen.cc.model.Position;
 public interface Weapon {
 
     /**
-     * Utilise l'arme sur une cible donnée.
-     * @param user le combattant qui utilise l'arme (peut être null pour une explosion)
-     * @param model le modèle du jeu
-     * @param target la position cible
-     * @return la liste des combattants touchés (éventuellement vide)
+    * Utilise l'arme sur une cible.
+    * user peut être null pour une explosion (bombe/mine déclenchée).
+    * @return les combattants touchés (liste vide si aucun)
      */
     List<Combatant> use(Combatant user, GameModel model, Position target);
 
@@ -37,6 +35,13 @@ public interface Weapon {
      * @param owner le propriétaire
      */
     void setOwner(Combatant owner);
+    
+    /**
+     * Portée maximale de l'arme (0 si l'arme n'a pas de notion de portée,
+     * comme une bombe ou une mine).
+     * @return la portée en nombre de cases
+     */
+    int getRange();
 
     /**
      * Indique si l'arme est visible par tous les combattants.

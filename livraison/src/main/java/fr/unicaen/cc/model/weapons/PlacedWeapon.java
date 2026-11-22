@@ -33,7 +33,11 @@ public abstract class PlacedWeapon implements Weapon {
      * @param o le propriétaire
      */
     @Override public void setOwner(Combatant o) { this.owner = o; }
-
+    /**
+     * Les armes posées n'ont pas de portée de tir.
+     * @return toujours 0
+     */
+    @Override public int getRange() { return 0; }
     /**
      * Indique si l'arme est visible par tous.
      * @return true si visible par tous

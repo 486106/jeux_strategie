@@ -147,94 +147,105 @@ public class GameController {
      * @param c le combattant
      * @param action l'action à appliquer
      */
-    private void applyAction(Combatant c, Action action) {
-        if (action == null) return;
-        switch (action.type()) {
-            case MOVE -> {
-                Position target = (Position) action.payload();
-                Cell cell = model.getGrid().getCell(target);          // état AVANT move
-                boolean hadPellet = cell.hasEnergyPellet();
-                boolean hadMine   = cell.getWeaponOnGround() instanceof Mine;
+private void applyAction(Combatant c, Action action) {
+    if (action == null) return;
+    GameModelProxy proxy = proxies.get(c);   // <- le proxy de CE combattant
+    if (proxy == null) return;
 
-                if (model.move(c, target)) {
-                    logger.log("     -> déplacement réussi vers " + target);
-                    if (hadPellet)
-                        logger.log("     * " + c.getName()
-                                + " ramasse une pastille d'énergie (+"
-                                + GameParameters.ENERGY_PELLET_VALUE + ")");
-                    if (hadMine)
-                        logger.log("     MINE déclenchée sur " + target + " ! "
-                                + c.getName() + " subit "
-                                + GameParameters.MINE_DAMAGE + " dégats");
-                } else {
-                    logger.log("     -> déplacement refusé (case occupée ou hors grille)");
-                }
+    switch (action.type()) {
+        case MOVE -> {
+            Position target = (Position) action.payload();
+            Cell cell = model.getGrid().getCell(target);
+            boolean hadPellet = cell.hasEnergyPellet();
+            boolean hadMine   = cell.getWeaponOnGround() instanceof Mine;
+
+            if (proxy.move(c, target)) {
+                logger.log("     -> déplacement réussi vers " + target);
+                if (hadPellet)
+                    logger.log("     * " + c.getName()
+                            + " ramasse une pastille d'énergie (+"
+                            + GameParameters.ENERGY_PELLET_VALUE + ")");
+                if (hadMine)
+                    logger.log("     MINE déclenchée sur " + target + " ! "
+                            + c.getName() + " subit "
+                            + GameParameters.MINE_DAMAGE + " dégats");
+            } else {
+                logger.log("     -> déplacement refusé (case occupée ou hors grille)");
             }
-            case SHOOT_H -> {
-                Position target = (Position) action.payload();
-                logger.log("     -> tir horizontal vers " + target);
-                List<Combatant> hit = fireWeaponAndLog(c, HorizontalShot.class, target);
-                if (hit.isEmpty()) logger.log("     -> aucun impact");
-            }
-            case SHOOT_V -> {
-                Position target = (Position) action.payload();
-                logger.log("     -> tir vertical vers " + target);
-                List<Combatant> hit = fireWeaponAndLog(c, VerticalShot.class, target);
-                if (hit.isEmpty()) logger.log("     -> aucun impact");
-            }
-            case DEPOSIT_MINE -> {
-                Position target = (Position) action.payload();
-                logger.log("     -> pose d'une MINE en " + target);
-                fireWeaponAndLog(c, Mine.class, target);
-            }
-            case DEPOSIT_BOMB -> {
-                Position target = (Position) action.payload();
-                logger.log("     -> pose d'une BOMBE en " + target);
-                fireWeaponAndLog(c, Bomb.class, target);
-            }
-            case SHIELD -> {
-                logger.log("     -> bouclier activé");
-                model.activateShield(c);
-            }
-           case WAIT -> {
+        }
+        case SHOOT_H -> {
+            Position target = (Position) action.payload();
+            logger.log("     -> tir horizontal vers " + target);
+            List<Combatant> hit = fireWeaponAndLog(c, proxy, HorizontalShot.class, target);
+            if (hit.isEmpty()) logger.log("     -> aucun impact");
+        }
+        case SHOOT_V -> {
+            Position target = (Position) action.payload();
+            logger.log("     -> tir vertical vers " + target);
+            List<Combatant> hit = fireWeaponAndLog(c, proxy, VerticalShot.class, target);
+            if (hit.isEmpty()) logger.log("     -> aucun impact");
+        }
+        case DEPOSIT_MINE -> {
+            Position target = (Position) action.payload();
+            logger.log("     -> pose d'une MINE en " + target);
+            fireWeaponAndLog(c, proxy, Mine.class, target);
+        }
+        case DEPOSIT_BOMB -> {
+            Position target = (Position) action.payload();
+            logger.log("     -> pose d'une BOMBE en " + target);
+            fireWeaponAndLog(c, proxy, Bomb.class, target);
+        }
+        case SHIELD -> {
+            logger.log("     -> bouclier activé");
+            proxy.activateShield(c);
+        }
+        case WAIT -> {
             logger.log("     -> attend (économise son énergie)");
-            model.waitAction(c);
-            }
+            proxy.waitAction(c);
         }
     }
+}
+ /**
+ * Utilise la première arme du type demandé, via le proxy du combattant,
+ * et journalise l'impact. L'arme est retirée de l'inventaire après usage.
+ *
+ * @param c      le combattant
+ * @param proxy  le proxy du combattant (seule porte vers le modèle)
+ * @param type   la classe d'arme recherchée
+ * @param target la position cible
+ * @return la liste des combattants touchés (éventuellement vide)
+ */
+private List<Combatant> fireWeaponAndLog(Combatant c,
+                                         GameModelProxy proxy,
+                                         Class<? extends Weapon> type,
+                                         Position target) {
+    for (Weapon w : new ArrayList<>(c.getWeapons())) {
+        if (type.isInstance(w)) {
+            List<Combatant> touched = proxy.useWeapon(c, w, target);
 
-    /**
-     * Utilise la première arme du type demandé et journalise l'impact.
-     * L'arme est retirée de l'inventaire du combattant après usage.
-     * @param c le combattant
-     * @param type la classe d'arme recherchée
-     * @param target la position cible
-     * @return la liste des combattants touchés (éventuellement vide)
-     */
-    private List<Combatant> fireWeaponAndLog(Combatant c,
-                                             Class<? extends Weapon> type,
-                                             Position target) {
-        for (Weapon w : new ArrayList<>(c.getWeapons())) {
-            if (type.isInstance(w)) {
-                List<Combatant> touched = model.useWeapon(c, w, target);
-                c.getWeapons().remove(w);
-
-                // On affiche un message pour chaque combattant touché
-                for (Combatant hit : touched) {
-                    logger.log("     * " + c.getName() + " touche " + hit.getName()
-                            + " -> " + hit.getName()
-                            + " énergie = " + hit.getEnergy());
-                }
-
-                return touched;
+            // <- Échec de l'action : on ne consomme PAS l'arme
+            if (touched == null) {
+                logger.log("     -> action refusée (cible invalide ou case occupée), "
+                        + "arme conservée");
+                return List.of();
             }
-        }
-        logger.log("     -> pas de " + type.getSimpleName() + " disponible"
-                + " (restant : " + describeStock(c) + ")");
-        return List.of();
-    }
 
-    /**
+            // Succès : on retire l'arme de l'inventaire
+            c.getWeapons().remove(w);
+
+            for (Combatant hit : touched) {
+                logger.log("     * " + c.getName() + " touche " + hit.getName()
+                        + " -> " + hit.getName()
+                        + " énergie = " + hit.getEnergy());
+            }
+            return touched;
+        }
+    }
+    logger.log("     -> pas de " + type.getSimpleName() + " disponible"
+            + " (restant : " + describeStock(c) + ")");
+    return List.of();
+}
+/**
      * Décrit l'inventaire d'armes d'un combattant.
      * @param c le combattant
      * @return une chaîne listant les munitions restantes par type

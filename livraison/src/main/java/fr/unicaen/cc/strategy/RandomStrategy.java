@@ -16,7 +16,7 @@ import fr.unicaen.cc.proxy.GameModelProxy;
 /**
  * Stratégie aléatoire : choisit uniformément une action parmi celles
  * disponibles (déplacement, dépôt, tirs, bouclier, attente).
- * Sert de référence pour comparer les stratégies plus évoluées.
+ * Stratégie de base (comparaison avec les stratégies évoluées).
  */
 public class RandomStrategy implements RobotStrategy {
 

@@ -11,57 +11,73 @@ import java.util.Random;
  * Remplit la grille aléatoirement : murs, pastilles, positions des combattants.
  * Utilise un générateur pseudo-aléatoire initialisé par une graine, ce qui
  * permet de reproduire une partie à l'identique.
+ *
+ * Peut recevoir une ou plusieurs factories : les combattants sont alors
+ * créés en alternant cycliquement entre les différentes factories, ce qui
+ * permet de faire cohabiter des profils variés (tank, standard...).
  */
 public class RandomGridFiller implements GridFiller {
 
     /** Générateur pseudo-aléatoire. */
     private final Random rng;
 
-    /** Factory utilisée pour créer les combattants. */
-    private final CombatantFactory factory;
+    /** Factories utilisées pour créer les combattants. */
+    private final List<CombatantFactory> factories;
 
     /**
-     * Construit un remplisseur aléatoire.
-     * @param seed la graine du générateur aléatoire
-     * @param factory la factory de combattants
+     * Construit un remplisseur aléatoire avec plusieurs factories.
+     * Les combattants seront créés en alternant cycliquement parmi elles.
+     *
+     * @param seed      la graine du générateur aléatoire
+     * @param factories la liste des factories de combattants (non vide)
+     * @throws IllegalArgumentException si la liste est vide
      */
-    public RandomGridFiller(long seed, CombatantFactory factory) {
+    public RandomGridFiller(long seed, List<CombatantFactory> factories) {
+        if (factories == null || factories.isEmpty())
+            throw new IllegalArgumentException("Au moins une factory requise");
         this.rng = new Random(seed);
-        this.factory = factory;
+        this.factories = List.copyOf(factories);
     }
 
     /**
      * Remplit la grille avec des murs, des pastilles, puis place les combattants.
-     * @param grid la grille à remplir
+     *
+     * @param grid         la grille à remplir
      * @param nbCombatants le nombre de combattants à créer
      * @return la liste des combattants créés
      */
     @Override
     public List<Combatant> fill(Grid grid, int nbCombatants) {
-        // Murs
+        // --- Murs ---
         int placed = 0;
         while (placed < GameParameters.WALL_COUNT) {
-            Position p = randomPosition(grid);
-            if (!grid.getCell(p).isWall()) {
-                grid.getCell(p).setWall(true);
+            Position pos = randomPosition(grid);
+            if (!grid.getCell(pos).isWall()) {
+                grid.getCell(pos).setWall(true);
                 placed++;
             }
         }
-        // Pastilles
+
+        // --- Pastilles d'énergie ---
         placed = 0;
         while (placed < GameParameters.ENERGY_PELLET_COUNT) {
-            Position p = randomPosition(grid);
-            if (!grid.getCell(p).isWall() && !grid.getCell(p).hasEnergyPellet()) {
-                grid.getCell(p).setEnergyPellet(true);
+            Position pos = randomPosition(grid);
+            if (!grid.getCell(pos).isWall() && !grid.getCell(pos).hasEnergyPellet()) {
+                grid.getCell(pos).setEnergyPellet(true);
                 placed++;
             }
         }
-        // Combattants
+
+        // --- Combattants ---
         List<Combatant> combatants = new ArrayList<>();
         for (int i = 0; i < nbCombatants; i++) {
-            Position p;
-            do { p = randomPosition(grid); } while (!grid.isFree(p));
-            Combatant c = factory.create("Joueur" + (i + 1), p);
+            Position pos;
+            do {
+                pos = randomPosition(grid);
+            } while (!grid.isFree(pos) || grid.getCell(pos).hasEnergyPellet());
+
+            CombatantFactory factory = factories.get(i % factories.size());
+            Combatant c = factory.create("Joueur" + (i + 1), pos);
             combatants.add(c);
             grid.addCombatant(c);
         }
@@ -70,6 +86,7 @@ public class RandomGridFiller implements GridFiller {
 
     /**
      * Tire une position aléatoire dans la grille.
+     *
      * @param grid la grille
      * @return une position tirée uniformément
      */

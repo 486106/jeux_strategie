@@ -5,7 +5,6 @@ import java.util.List;
 
 /**
  * Grille 2D contenant des cellules et la liste des combattants.
- * Convention : cells[ligne][colonne], donc getX() = ligne, getY() = colonne.
  */
 public class Grid {
 
@@ -126,7 +125,6 @@ public class Grid {
         // On parcourt un carré de -1 à 1
         for (int dx = -1; dx <= 1; dx++) {
             for (int dy = -1; dy <= 1; dy++) {
-                // On ignore la case centrale (0,0) qui est le joueur lui-même
                 if (dx == 0 && dy == 0) continue;
 
                 Position n = p.translate(dx, dy);

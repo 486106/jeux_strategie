@@ -40,35 +40,37 @@ public class Bomb extends PlacedWeapon {
      * @return la liste des combattants touchés par l'explosion (vide à la pose)
      */
     @Override
-    public List<Combatant> use(Combatant user, GameModel model, Position target) {
-        List<Combatant> touched = new ArrayList<>();
+public List<Combatant> use(Combatant user, GameModel model, Position target) {
+    List<Combatant> touched = new ArrayList<>();
 
-        // CAS 1 : Pose
-        if (user != null && target != null) {
-            if (!model.getGrid().isInside(target)) return touched;
-            Cell cell = model.getGrid().getCell(target);
-            if (cell.getWeaponOnGround() == null && cell.isWalkable()) {
-                this.owner = user;
-                cell.setWeaponOnGround(this);
-            }
-            return touched;  // pose = personne touché
-        }
+    // CAS 1 : Pose - retourne null si la pose échoue
+    if (user != null && target != null) {
+        if (!user.getPosition().isAdjacent8(target)) return null;   // cible non adjacente
+        if (!model.getGrid().isInside(target))       return null;   // hors grille
+        Cell cell = model.getGrid().getCell(target);
+        if (cell.getWeaponOnGround() != null)        return null;   // arme déjà posée
+        if (!cell.isWalkable())                      return null;   // mur
+        if (model.getGrid().getCombatantAt(target) != null) return null; // case occupée
 
-        // CAS 2 : Explosion
-        if (target != null) {
-            for (int dx = -1; dx <= 1; dx++)
-                for (int dy = -1; dy <= 1; dy++) {
-                    Position p = target.translate(dx, dy);
-                    if (model.getGrid().isInside(p)) {
-                        Combatant c = model.applyDamageAt(p, damage);
-                        if (c != null) touched.add(c);
-                    }
-                }
-        }
-
-        return touched;
+        this.owner = user;
+        cell.setWeaponOnGround(this);
+        return touched;   // pose réussie, personne touché
     }
 
+    // CAS 2 : Explosion - jamais null
+    if (target != null) {
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dy = -1; dy <= 1; dy++) {
+                Position p = target.translate(dx, dy);
+                if (model.getGrid().isInside(p)) {
+                    Combatant c = model.applyDamageAt(p, damage);
+                    if (c != null) touched.add(c);
+                }
+            }
+    }
+
+    return touched;
+}
     /**
      * Décrémente le compte à rebours de la bombe.
      */

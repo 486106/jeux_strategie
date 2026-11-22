@@ -7,7 +7,6 @@ import fr.unicaen.cc.model.weapons.HorizontalShot;
 import fr.unicaen.cc.model.weapons.VerticalShot;
 import fr.unicaen.cc.model.weapons.Weapon;
 import fr.unicaen.cc.proxy.GameModelProxy;
-import fr.unicaen.cc.model.GameParameters;
 import java.util.List;
 
 /**
@@ -17,69 +16,66 @@ import java.util.List;
  */
 public class AggressiveStrategy implements RobotStrategy {
 
-    /**
-     * Décide l'action à exécuter pour attaquer au mieux l'ennemi le plus proche.
-     * @param currentCombatant le combattant dont c'est le tour
-     * @param proxy le proxy du modèle pour ce combattant
-     * @return l'action choisie
-     */
-    @Override
-    public Action decideAction(Combatant currentCombatant, GameModelProxy proxy) {
-        Combatant target = findClosestEnemy(currentCombatant, proxy);
-        if (target == null) return Action.waitAction();
+@Override
+public Action decideAction(Combatant currentCombatant, GameModelProxy proxy) {
+    Combatant target = findClosestEnemy(currentCombatant, proxy);
+    if (target == null) return Action.waitAction();
 
-        Position myPos = currentCombatant.getPosition();
-        Position tPos = target.getPosition();
+    Position myPos = currentCombatant.getPosition();
+    Position tPos = target.getPosition();
 
-        // Convention : getX() = LIGNE, getY() = COLONNE
-        boolean sameLine   = myPos.getX() == tPos.getX();  // même ligne
-        boolean sameColumn = myPos.getY() == tPos.getY();  // même colonne
+    // Convention : getX() = LIGNE, getY() = COLONNE
+    boolean sameLine   = myPos.getX() == tPos.getX();
+    boolean sameColumn = myPos.getY() == tPos.getY();
 
-        boolean inRangeH = sameLine
-                && Math.abs(myPos.getY() - tPos.getY()) <= GameParameters.SHOT_RANGE;
-        boolean inRangeV = sameColumn
-                && Math.abs(myPos.getX() - tPos.getX()) <= GameParameters.SHOT_RANGE;
+    int distH = Math.abs(myPos.getY() - tPos.getY());
+    int distV = Math.abs(myPos.getX() - tPos.getX());
 
-        // 1. Tirer si possible ET si l'arme est disponible
-        if (inRangeH && hasWeapon(currentCombatant, HorizontalShot.class))
-            return Action.shootH(tPos);
-        if (inRangeV && hasWeapon(currentCombatant, VerticalShot.class))
-            return Action.shootV(tPos);
+    // 1. Tirer si possible, en respectant la portée RÉELLE de l'arme possédée
+    Weapon h = findWeapon(currentCombatant, HorizontalShot.class);
+    if (sameLine && h != null && distH > 0 && distH <= h.getRange())
+        return Action.shootH(tPos);
 
-        // 2. Sinon : poser une bombe près de l'ennemi si on en a
-        if (hasWeapon(currentCombatant, Bomb.class) && myPos.distanceTo(tPos) <= 3) {
-            int dLigne   = Integer.signum(tPos.getX() - myPos.getX());
-            int dColonne = Integer.signum(tPos.getY() - myPos.getY());
-            Position drop = myPos.translate(dLigne, dColonne);
+    Weapon v = findWeapon(currentCombatant, VerticalShot.class);
+    if (sameColumn && v != null && distV > 0 && distV <= v.getRange())
+        return Action.shootV(tPos);
 
-            // On utilise la méthode qui vérifie les 8 cases voisines
-            if (proxy.getFree8Neighbors(myPos).contains(drop))
+    // 2. Sinon : poser une bombe de sorte que sa zone d'explosion (3x3)
+    //    couvre la cible, on s'assure que la case de dépôt soit adjacente-8 à la cible
+    Weapon bomb = findWeapon(currentCombatant, Bomb.class);
+    if (bomb != null) {
+        // On cherche une case libre adjacente-8 à la cible ET au joueur
+        for (Position drop : proxy.getFree8Neighbors(myPos)) {
+            if (drop.isAdjacent8(tPos))
                 return Action.bomb(drop);
         }
-
-        // 3. Sinon : se rapprocher
-        List<Position> neighbors = proxy.getFreeNeighbors(myPos);
-        Position best = null;
-        int bestDist = Integer.MAX_VALUE;
-        for (Position n : neighbors) {
-            int d = n.distanceTo(tPos);
-            if (d < bestDist) { bestDist = d; best = n; }
-        }
-        if (best != null) return Action.move(best);
-
-        // 4. Rien à faire : attendre
-        return Action.waitAction();
     }
+    
+
+    // 3. Sinon : se rapprocher
+    List<Position> neighbors = proxy.getFreeNeighbors(myPos);
+    Position best = null;
+    int bestDist = Integer.MAX_VALUE;
+    for (Position n : neighbors) {
+        int d = n.distanceTo(tPos);
+        if (d < bestDist) { bestDist = d; best = n; }
+    }
+    if (best != null) return Action.move(best);
+
+    // 4. Rien à faire : attendre
+    return Action.waitAction();
+}
 
     /**
-     * Indique si un combattant possède au moins une arme du type demandé.
+     * Retourne la première arme du type demandé possédée par le combattant,
+     * ou null si aucune.
      * @param c le combattant
      * @param type la classe d'arme recherchée
-     * @return true si l'arme est disponible
+     * @return l'arme trouvée, ou null
      */
-    private boolean hasWeapon(Combatant c, Class<? extends Weapon> type) {
-        for (Weapon w : c.getWeapons()) if (type.isInstance(w)) return true;
-        return false;
+    private Weapon findWeapon(Combatant c, Class<? extends Weapon> type) {
+        for (Weapon w : c.getWeapons()) if (type.isInstance(w)) return w;
+        return null;
     }
 
     /**
@@ -98,4 +94,6 @@ public class AggressiveStrategy implements RobotStrategy {
         }
         return best;
     }
+
+    
 }

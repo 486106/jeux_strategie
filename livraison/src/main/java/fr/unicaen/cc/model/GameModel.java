@@ -10,7 +10,7 @@ import fr.unicaen.cc.model.weapons.Weapon;
 
 /**
  * Modèle principal : gère la grille, les combattants, les tours,
- * les explosions et la fin de partie. Complètement indépendant de la vue.
+ * les explosions et la fin de partie. Indépendant de la vue.
  */
 public class GameModel {
 
@@ -88,7 +88,7 @@ public class GameModel {
      */
     public boolean move(Combatant c, Position target) {
         if (!c.isAlive()) return false;
-        if (!c.getPosition().isAdjacent8(target) && !manhattanEqualsOne(c.getPosition(), target))
+        if (!manhattanEqualsOne(c.getPosition(), target))
             return false;
         if (!grid.isFree(target)) return false;
         c.setPosition(target);
@@ -121,8 +121,8 @@ public class GameModel {
      * @param target la position cible
      * @return la liste des combattants touchés (vide si l'arme n'appartient pas à c)
      */
-    public List<Combatant> useWeapon(Combatant c, Weapon w, Position target) {
-        if (!c.getWeapons().contains(w)) return List.of();
+   public List<Combatant> useWeapon(Combatant c, Weapon w, Position target) {
+        if (!c.getWeapons().contains(w)) return null;   // arme non possédée -> null
         return w.use(c, this, target);
     }
 
@@ -133,7 +133,7 @@ public class GameModel {
     public void activateShield(Combatant c) {
         c.setShieldActive(true);
         c.loseEnergy(GameParameters.SHIELD_COST);
-    }
+}
 
    /**
      * Action d'attente : ne fait rien (permet d'économiser son énergie,
@@ -141,7 +141,7 @@ public class GameModel {
      * @param c le combattant
      */
     public void waitAction(Combatant c) {
-        // Ne rien faire : aucune dépense, aucun gain d'énergie.
+        // aucune dépense, aucun gain d'énergie.
     }
     /**
      * Fin de tour : décrémente le compte à rebours des bombes et déclenche
@@ -184,7 +184,7 @@ public class GameModel {
             }
             grid.getCell(p).setWeaponOnGround(null);
         }
-
+      
         return events;
     }
 

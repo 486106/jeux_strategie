@@ -18,8 +18,6 @@ import fr.unicaen.cc.proxy.GameModelProxy;
 
 /**
  * Composant Swing affichant la grille.
- * Convention : getX() = LIGNE (ordonnée à l'écran),
- *              getY() = COLONNE (abscisse à l'écran).
  */
 public class GridView extends JPanel {
 
@@ -77,8 +75,8 @@ public class GridView extends JPanel {
     private void paintPartial(Graphics g) {
         int cs = 40;
         Combatant owner = proxy.getOwner();
-        for (int ligne = 0; ligne < proxy.getGridWidth(); ligne++) {
-            for (int col = 0; col < proxy.getGridHeight(); col++) {
+        for (int ligne = 0; ligne < proxy.getGridHeight(); ligne++) {
+            for (int col = 0; col < proxy.getGridWidth(); col++) {
                 Position p = new Position(ligne, col);
                 paintCell(g, ligne, col, cs,
                         proxy.isWallAt(p),
@@ -133,14 +131,14 @@ public class GridView extends JPanel {
     FontMetrics fm = g.getFontMetrics();
     int maxWidth = cs - 4;               
     if (fm.stringWidth(name) > maxWidth) {
-        while (name.length() > 1 && fm.stringWidth(name + "…") > maxWidth) {
+        while (name.length() > 1 && fm.stringWidth(name + "...") > maxWidth) {
             name = name.substring(0, name.length() - 1);
         }
-        name = name + "…";
+        name = name + "...";
     }
 
     g.setColor(Color.BLACK);
     g.drawString(name, gx + 2, gy + 12);
-    g.setFont(oldFont);                  // restauration
+    g.setFont(oldFont);                 
 }
 }

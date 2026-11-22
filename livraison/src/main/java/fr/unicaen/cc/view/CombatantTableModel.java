@@ -29,7 +29,7 @@ public class CombatantTableModel extends AbstractTableModel {
             case 0 -> c.getName();
             case 1 -> c.getEnergy();
             case 2 -> c.getPosition().toString();
-            case 3 -> c.getWeapons().size();
+            case 3 -> c.getWeaponsSummary();
             case 4 -> c.isShieldActive() ? "Oui" : "Non";
             default -> "";
         };

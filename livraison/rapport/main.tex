@@ -76,7 +76,7 @@
     
     {\large \textbf{Sous la supervision de :}\par}
 \vspace{0.2cm}
-{\Large Yann \textsc{Mathet}\par}
+{\Large Gary \textsc{PERELMAN}\par}
 \vfill
     
     {\large Année Universitaire : \textbf{2025-2026}\par}
@@ -151,8 +151,7 @@ L'application est structurée en huit packages, chacun portant une responsabilit
     \item \texttt{fr.unicaen.cc} : point d'entrée (\texttt{Main}) ;
     \item \texttt{fr.unicaen.cc.model} : état et règles du jeu (\texttt{GameModel}, \texttt{Grid}, \texttt{Cell}, \texttt{Combatant}, \texttt{Position}, \texttt{GameParameters}) ;
     \item \texttt{fr.unicaen.cc.model.weapons} : hiérarchie des armes (\texttt{Weapon}, \texttt{PlacedWeapon}, \texttt{HorizontalShot}, \texttt{VerticalShot}, \texttt{Bomb}, \texttt{Mine}) ;
-    \item \texttt{fr.unicaen.cc.factory} : création de combattants (\texttt{CombatantFactory}, \texttt{StandardCombatantFactory}) ;
-    \item \texttt{fr.unicaen.cc.strategy} : algorithmes de remplissage et de décision (\texttt{GridFiller}, \texttt{RandomGridFiller}, \texttt{RobotStrategy}, \texttt{Action}, \texttt{ActionType}, \texttt{RandomStrategy}, \texttt{AggressiveStrategy}) ;
+    \item \texttt{fr.unicaen.cc.factory} : création de combattants (\texttt{CombatantFactory}, \texttt{StandardCombatantFactory},\texttt{TankCombatantFactory}) ;    \item \texttt{fr.unicaen.cc.strategy} : algorithmes de remplissage et de décision (\texttt{GridFiller}, \texttt{RandomGridFiller}, \texttt{RobotStrategy}, \texttt{Action}, \texttt{ActionType}, \texttt{RandomStrategy}, \texttt{AggressiveStrategy}) ;
     \item \texttt{fr.unicaen.cc.proxy} : filtrage de visibilité (\texttt{GameModelProxy}) ;
     \item \texttt{fr.unicaen.cc.controller} : orchestration du tour de jeu (\texttt{GameController}, \texttt{GameLogger}) ;
     \item \texttt{fr.unicaen.cc.view} : interface Swing (\texttt{MainFrame}, \texttt{PlayerView}, \texttt{GridView}, \texttt{CombatantTableModel}).
@@ -190,13 +189,22 @@ Au-delà du MVC, plusieurs patrons du \textit{Gang of Four}~\cite{gof1994} struc
 
 \subsection{Factory Method : création de combattants}
 
-La classe \texttt{CombatantFactory} (interface) et son implémentation \texttt{StandardCombatantFactory} appliquent le patron \textit{Factory Method}~\cite{gof1994}. Le modèle ne dépend jamais des constructeurs concrets : il demande une factory et reçoit un combattant entièrement configuré (énergie initiale, armes selon les paramètres du jeu). Cette conception permet d'introduire ultérieurement des variantes — par exemple un combattant « tank » avec beaucoup d'énergie et peu d'armes, ou un combattant « éclaireur » rapide — sans modifier le code client.
+La classe \texttt{CombatantFactory} (interface) et son implémentation \texttt{StandardCombatantFactory} appliquent le patron \textit{Factory Method}~\cite{gof1994}. Le modèle ne dépend jamais des constructeurs concrets : il demande une factory et reçoit un combattant entièrement configuré (énergie initiale, armes selon les paramètres du jeu).Cette conception permet d'introduire de nouvelles variantes sans 
+modifier le code client : nous avons ainsi implémenté 
+\texttt{TankCombatantFactory} (150 points d'énergie, armes à 
+courte portée et fort impact) en complément de 
+\texttt{StandardCombatantFactory}. Une stratégie de remplissage 
+peut alterner cycliquement entre plusieurs factories pour faire 
+cohabiter des profils variés dans une même partie.
 
 \subsection{Strategy : algorithme de remplissage et intelligence des robots}
 
 Le patron \textit{Strategy}~\cite{gof1994} est utilisé à deux niveaux.
 \begin{itemize}
-    \item \textbf{Remplissage de la grille.} L'interface \texttt{GridFiller} définit la stratégie de génération initiale (murs, pastilles, positions). L'implémentation \texttt{RandomGridFiller} place aléatoirement les éléments. Une autre stratégie pourrait créer des couloirs ou des zones symétriques sans changer le moteur.
+    \item \textbf{Remplissage de la grille.} L'interface \texttt{GridFiller} définit la stratégie de génération initiale (murs, pastilles, positions). L'implémentation \texttt{RandomGridFiller} place aléatoirement 
+les éléments et reçoit une liste de factories, alternant 
+cycliquement entre elles pour créer des combattants aux profils 
+variés au sein d'une même partie. Une autre stratégie pourrait créer des couloirs ou des zones symétriques sans changer le moteur.
     \item \textbf{Décision des robots.} L'interface \texttt{RobotStrategy} expose \texttt{decideAction(Combatant, GameModelProxy)}. Deux implémentations sont fournies : \texttt{RandomStrategy} (choix uniforme parmi les actions disponibles) et \texttt{AggressiveStrategy} (recherche de l'ennemi le plus proche, tir si aligné et à portée, sinon rapprochement). Ce découplage permet d'opposer des stratégies différentes dans un même tournoi et de mesurer leurs performances.
 \end{itemize}
 

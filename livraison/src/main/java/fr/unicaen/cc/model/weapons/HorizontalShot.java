@@ -65,6 +65,11 @@ public class HorizontalShot implements Weapon {
 
         return touched;
     }
+    /**
+     * Retourne la portée du tir horizontal.
+     * @return la portée en nombre de cases
+     */
+    @Override public int getRange() { return range; }
 
     /**
      * Retourne le nom de l'arme.

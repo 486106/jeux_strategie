@@ -66,7 +66,11 @@ public class VerticalShot implements Weapon {
 
         return touched;
     }
-
+    /**
+     * Retourne la portée du tir vertical.
+     * @return la portée en nombre de cases
+     */
+    @Override public int getRange() { return range; }
     /**
      * Retourne le nom de l'arme.
      * @return "TirVertical"

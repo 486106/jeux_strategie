@@ -7,6 +7,7 @@ import javax.swing.SwingUtilities;
 import fr.unicaen.cc.controller.GameController;
 import fr.unicaen.cc.factory.CombatantFactory;
 import fr.unicaen.cc.factory.StandardCombatantFactory;
+import fr.unicaen.cc.factory.TankCombatantFactory;
 import fr.unicaen.cc.model.Combatant;
 import fr.unicaen.cc.model.GameModel;
 import fr.unicaen.cc.model.GameParameters;
@@ -35,13 +36,13 @@ public class Main {
     public static void main(String[] args) {
         // 1. Grille
         Grid grid = new Grid(GameParameters.GRID_WIDTH, GameParameters.GRID_HEIGHT);
-
-        // 2. Factory + remplissage
-        CombatantFactory factory = new StandardCombatantFactory();
-        long seed = System.nanoTime();    
-        System.out.println("Seed de la partie : " + seed);  // utile pour reproduire
-        GridFiller filler = new RandomGridFiller(seed, factory);
-
+        List<CombatantFactory> factories = List.of(
+                new TankCombatantFactory(),
+                new StandardCombatantFactory()
+        );
+        long seed = System.nanoTime();
+        System.out.println("Seed de la partie : " + seed);
+        GridFiller filler = new RandomGridFiller(seed, factories);
         List<Combatant> combatants = filler.fill(grid, 4);
 
         // 3. Modèle

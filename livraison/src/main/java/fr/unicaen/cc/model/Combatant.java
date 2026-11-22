@@ -1,5 +1,9 @@
 package fr.unicaen.cc.model;
 
+import fr.unicaen.cc.model.weapons.Bomb;
+import fr.unicaen.cc.model.weapons.HorizontalShot;
+import fr.unicaen.cc.model.weapons.Mine;
+import fr.unicaen.cc.model.weapons.VerticalShot;
 import fr.unicaen.cc.model.weapons.Weapon;
 
 import java.util.ArrayList;
@@ -117,7 +121,16 @@ public class Combatant {
      * @param amount la quantité d'énergie à retirer
      */
     public void loseEnergy(int amount) { energy -= amount; }
-
+     /**
+     * Inventaire des armes d'un combattant sous forme textuelle.
+     */
+    public String getWeaponsSummary() {
+        long h = weapons.stream().filter(w -> w instanceof HorizontalShot).count();
+        long v = weapons.stream().filter(w -> w instanceof VerticalShot).count();
+        long b = weapons.stream().filter(w -> w instanceof Bomb).count();
+        long m = weapons.stream().filter(w -> w instanceof Mine).count();
+        return "H:" + h + " V:" + v + " B:" + b + " M:" + m;
+    }
     /**
      * Retourne une représentation textuelle du combattant.
      * @return "nom[énergie](ligne,colonne)"
@@ -126,4 +139,5 @@ public class Combatant {
     public String toString() {
         return name + "[" + energy + "]" + position;
     }
+
 }

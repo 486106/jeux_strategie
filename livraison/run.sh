@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run.sh — Compile, package et lance l'application du CC SINFLA1
+# run.sh - Compile, package et lance l'application du CC SINFLA1
 # Usage : ./run.sh   (ou depuis n'importe où : bash /chemin/vers/run.sh)
 
 set -e

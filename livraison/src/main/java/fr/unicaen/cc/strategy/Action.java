@@ -5,7 +5,7 @@ import fr.unicaen.cc.model.Position;
 /**
  * Action décidée par une stratégie et appliquée par le contrôleur.
  * Une action possède un type et, selon le type, une charge utile (typiquement
- * une {@link Position} cible).
+ * une Position cible).
  */
 public class Action {
 
@@ -25,14 +25,13 @@ public class Action {
         DEPOSIT_BOMB,
         /** Activation du bouclier. */
         SHIELD,
-        /** Attente (aucune dépense d'énergie). */       
+        /** Attente (aucune dépense d'énergie). */
         WAIT
     }
 
     /** Type de l'action. */
     private final Type type;
 
-    /** Charge utile de l'action (Position pour les actions ciblées, null sinon). */
     private final Object payload;
 
     /**

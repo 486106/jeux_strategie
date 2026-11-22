@@ -46,7 +46,7 @@ public class MainFrame extends JFrame {
      * @param controller le contrôleur du jeu
      */
     public MainFrame(GameController controller) {
-        super("Jeu de stratégie — Vue complète — Tour 0");
+        super("Jeu de stratégie - Vue complète - Tour 0");
         this.controller = controller;
         this.gridView = new GridView(controller.getModel());
         this.tableModel = new CombatantTableModel(controller.getModel());
@@ -91,12 +91,12 @@ public class MainFrame extends JFrame {
         gridView.repaint();
         tableModel.refresh();
         controller.notifyViews();
-        setTitle("Jeu de stratégie — Vue complète — Tour " + turnAfter);
+        setTitle("Jeu de stratégie - Vue complète - Tour " + turnAfter);
 
         // Cas 1 : la partie était déjà terminée avant ce clic (sécurité)
         if (turnAfter == turnBefore) {
             controller.getLogger().log(
-                " Le tour n'a pas avancé — partie probablement terminée.");
+                " Le tour n'a pas avancé - partie probablement terminée.");
             disableNextButton();
             return;
         }
@@ -114,7 +114,7 @@ public class MainFrame extends JFrame {
     }
 
     /**
-     * Désactive le bouton « Suivant » et change son libellé.
+     * Désactive le bouton Suivant et change son libellé.
      */
     private void disableNextButton() {
         nextButton.setEnabled(false);

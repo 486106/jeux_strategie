@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"fr.unicaen.cc"},{"l":"fr.unicaen.cc.controller"},{"l":"fr.unicaen.cc.factory"},{"l":"fr.unicaen.cc.model"},{"l":"fr.unicaen.cc.model.weapons"},{"l":"fr.unicaen.cc.proxy"},{"l":"fr.unicaen.cc.strategy"},{"l":"fr.unicaen.cc.view"}];updateSearchResults();
