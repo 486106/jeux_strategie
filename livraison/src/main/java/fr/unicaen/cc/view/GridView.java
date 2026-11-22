@@ -25,6 +25,10 @@ public class GridView extends JPanel {
     private final GameModelProxy proxy;
     private final boolean fullView;
 
+    /**
+     * Construit une vue complète de la grille (superviseur).
+     * @param model le modèle réel du jeu
+     */
     public GridView(GameModel model) {
         this.model = model;
         this.proxy = null;
@@ -33,6 +37,11 @@ public class GridView extends JPanel {
                 model.getGrid().getWidth() * 40,   // largeur écran = nb colonnes
                 model.getGrid().getHeight()  * 40)); // hauteur écran = nb lignes
     }
+
+    /**
+     * Construit une vue partielle de la grille (un joueur).
+     * @param proxy le proxy filtré pour ce joueur
+     */
 
     public GridView(GameModelProxy proxy) {
         this.model = null;

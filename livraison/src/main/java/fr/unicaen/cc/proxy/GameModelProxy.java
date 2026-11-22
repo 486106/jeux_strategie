@@ -46,7 +46,14 @@ public class GameModelProxy {
         return realModel.getGrid().getCell(p).hasEnergyPellet();
     }
 
-    /** Arme au sol visible par ce joueur, ou null si invisible. */
+    /**
+     * Retourne l'arme au sol visible par ce joueur, ou null si aucune
+     * ou si elle est invisible pour lui (bombe/mine posée par un autre
+     * joueur et non visible par tous).
+     *
+     * @param p la position à inspecter
+     * @return l'arme visible, ou null
+     */    
     public PlacedWeapon getVisibleWeaponAt(Position p) {
         PlacedWeapon w = realModel.getGrid().getCell(p).getWeaponOnGround();
         if (w == null) return null;
@@ -74,14 +81,16 @@ public class GameModelProxy {
     }
     
     /**
-     * Utilise une arme de l'owner. Refusée si l'arme n'appartient pas à l'owner.
+     * Utilise une arme de l'owner. Refusée si le combattant n'est pas l'owner
+     * ou si l'action n'est pas valide.
      * @param c      le combattant (doit être l'owner)
      * @param w      l'arme à utiliser
      * @param target la cible
-     * @return la liste des combattants touchés (vide si refusé)
+     * @return la liste des combattants touchés (vide si aucun),
+     *         ou null si l'action est refusée
      */
     public List<Combatant> useWeapon(Combatant c, Weapon w, Position target) {
-        if (c != owner) return null;  
+        if (c != owner) return null;
         return realModel.useWeapon(c, w, target);
     }
 

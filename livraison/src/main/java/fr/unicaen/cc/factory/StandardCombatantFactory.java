@@ -7,7 +7,10 @@ import fr.unicaen.cc.model.weapons.Bomb;
 import fr.unicaen.cc.model.weapons.HorizontalShot;
 import fr.unicaen.cc.model.weapons.Mine;
 import fr.unicaen.cc.model.weapons.VerticalShot;
-
+/**
+ * Combattant standard : énergie et armes équilibrées
+ * (profil de référence défini par GameParameters).
+ */
 public class StandardCombatantFactory implements CombatantFactory {
 
     @Override

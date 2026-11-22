@@ -12,12 +12,16 @@ import fr.unicaen.cc.model.Position;
 public interface Weapon {
 
     /**
-    * Utilise l'arme sur une cible.
-    * user peut être null pour une explosion (bombe/mine déclenchée).
-    * @return les combattants touchés (liste vide si aucun)
+     * Utilise l'arme sur une cible.
+     * {@code user} peut être null pour une explosion (bombe/mine déclenchée).
+     *
+     * @param user   le combattant qui utilise l'arme (null pour une explosion)
+     * @param model  le modèle du jeu (accès à la grille et aux combattants)
+     * @param target la position cible
+     * @return les combattants touchés (liste vide si aucun),
+     *         ou null si l'action est refusée (dépôt impossible, cible invalide)
      */
     List<Combatant> use(Combatant user, GameModel model, Position target);
-
     /**
      * Retourne le nom de l'arme.
      * @return le nom

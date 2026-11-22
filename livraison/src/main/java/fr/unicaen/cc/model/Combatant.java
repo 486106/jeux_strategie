@@ -121,8 +121,11 @@ public class Combatant {
      * @param amount la quantité d'énergie à retirer
      */
     public void loseEnergy(int amount) { energy -= amount; }
-     /**
+    
+    /**
      * Inventaire des armes d'un combattant sous forme textuelle.
+     *
+     * @return la chaîne au format "H:x V:y B:z M:w"
      */
     public String getWeaponsSummary() {
         long h = weapons.stream().filter(w -> w instanceof HorizontalShot).count();
