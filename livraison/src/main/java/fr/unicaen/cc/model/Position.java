@@ -5,8 +5,8 @@ import java.util.Objects;
 /**
  * Représente une position (ligne, colonne) sur la grille. Immuable.
  *
- * Convention : getX() = LIGNE (axe vertical, croît vers le bas),
- *              getY() = COLONNE (axe horizontal, croît vers la droite).
+ * getX() = LIGNE (axe vertical, croît vers le bas),
+ * getY() = COLONNE (axe horizontal, croît vers la droite).
  */
 public final class Position {
 

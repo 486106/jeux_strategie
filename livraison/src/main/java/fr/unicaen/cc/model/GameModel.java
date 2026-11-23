@@ -189,15 +189,15 @@ public class GameModel {
     }
 
     /**
-     * Déclenche la mine présente sur la case du combattant, si elle existe.
+     * Déclenche la mine ou la bombe présente sur la case du combattant, si elle existe.
      * @param c le combattant
      */
-    private void triggerMineIfAny(Combatant c) {
-        Cell cell = grid.getCell(c.getPosition());
-        PlacedWeapon w = cell.getWeaponOnGround();
-        if (w instanceof Mine) {
-            w.use(null, this, c.getPosition());
-            cell.setWeaponOnGround(null);
+   private void triggerMineIfAny(Combatant c) {
+    Cell cell = grid.getCell(c.getPosition());
+    PlacedWeapon w = cell.getWeaponOnGround();
+    if (w instanceof Mine || w instanceof Bomb) {
+        w.use(null, this, c.getPosition());
+        cell.setWeaponOnGround(null);
         }
     }
 
